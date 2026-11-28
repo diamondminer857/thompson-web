@@ -43,17 +43,16 @@ const otherHref = alternatePath(Astro.url.pathname, otherLang);
       <p class="label reveal">{t('showsPage.allShows')}</p>
 
       {
-        featured ? (
+        featured && (
           <div class="wide list">
             <EventRow event={featured} featured />
             {rest.map((event) => (
               <EventRow event={event} />
             ))}
           </div>
-        ) : (
-          <p class="empty">{t('showsPage.empty')}</p>
         )
       }
+      <p class="empty" data-empty hidden={Boolean(featured)}>{t('showsPage.empty')}</p>
     </section>
   </main>
 

@@ -14,6 +14,7 @@ import haven002Artwork from './assets/photos/haven-002.jpg';
 import haven003Artwork from './assets/photos/haven-003.jpg';
 import haven004Artwork from './assets/photos/haven-004.jpg';
 import haven005Artwork from './assets/photos/haven-005.jpg';
+import haven007Artwork from './assets/photos/haven-007.jpg';
 import haven006Artwork from './assets/photos/haven-006.jpg';
 
 export const site = {
@@ -37,6 +38,7 @@ export const site = {
    * hands out — swap it for facebook.com/<handle> once the page has one. */
   facebook: 'https://www.facebook.com/profile.php?id=61593762612527',
   mixcloud: 'https://www.mixcloud.com/Thompson111/',
+  soundcloud: 'https://soundcloud.com/thompson-dj',
   youtube: 'https://www.youtube.com/@thompson42',
 
   bookingEmail: 'tomholinka@seznam.cz',
@@ -129,11 +131,22 @@ interface Mix {
   url: string;
   /** Optional — not every episode is on YouTube yet. */
   youtube?: string;
+  /** Only from 007 on; older episodes were never put on SoundCloud. */
+  soundcloud?: string;
   artwork: Media;
 }
 
 /** Haven episodes, newest first. */
 export const mixes: Mix[] = [
+  {
+    label: 'Haven',
+    number: '007',
+    feed: '/Thompson111/thompson-haven-mix-007/',
+    url: 'https://www.mixcloud.com/Thompson111/thompson-haven-mix-007/',
+    youtube: 'https://youtu.be/MHJiWJpBN8o',
+    soundcloud: 'https://soundcloud.com/thompson-dj/thompson-haven-mix-007',
+    artwork: { src: haven007Artwork, alt: 'media.haven007', ratio: '1 / 1', path: 'src/assets/photos/haven-007.jpg', tone: 'magenta' },
+  },
   {
     label: 'Haven',
     number: '006',
@@ -209,17 +222,24 @@ export const gallery: Media[] = [
 ];
 
 /** EPK downloads. `null` renders as "on request" and points at the booking
- * email instead of a dead link. */
+ * email instead of a dead link.
+ *
+ * All four are built by `npm run press` (see `scripts/press-kit/`) out of the
+ * copy in this file, the dictionaries in `src/i18n/`, the mark in
+ * `Logo.astro` and the photos in `src/assets/photos/` — so re-run it after
+ * changing any of those, and commit what it writes to `public/press/`. These
+ * are the one set of files under `public/` that are deliberately generated
+ * rather than hand-placed. */
 export const press: {
   kit: string | null;
   logoPack: string | null;
   photoPack: string | null;
   rider: string | null;
 } = {
-  kit: null,
-  logoPack: null,
-  photoPack: null,
-  rider: null,
+  kit: '/press/thompson-press-kit.pdf',
+  logoPack: '/press/thompson-logo-pack.zip',
+  photoPack: '/press/thompson-photo-pack.zip',
+  rider: '/press/thompson-technical-rider.pdf',
 };
 
 /** The hero's background footage. `null` until real capture exists — the

@@ -18,9 +18,9 @@ export default {
 
   'site.base': 'Krnov, ČR / Lausanne, CH (2026)',
 
-  'bio.short': 'Uplifting, progressive a mainstage trance pro sály, které chtějí vzlétnout.',
+  'bio.short': 'Trance, u kterého jdou ruce nahoru.',
   'bio.long':
-    'Tomáš Holinka hraje jako THOMPSON: uplifting, progressive, mainstage a bouncy trance z Krnova, do prosince 2026 dočasně v Lausanne ve Švýcarsku. K trance ho přivedlo studium na univerzitě v Nizozemsku a s DJingem začal v červenci 2025. Jeho sety jsou melodické a emotivní, s energií, jasnou hudební gradací a silným spojením s publikem; občas zazní i tech trance nebo energické melodic techno. Haven, jeho měsíční trance mixová série, je místo, kde tenhle zvuk zní naplno. Booking je otevřený pro klubové akce, festivaly, opening a support sety i delší vystoupení.',
+    'THOMPSON, vlastním jménem Tomáš Holinka, je DJ z Krnova. K trance se dostal při studiu v Nizozemsku. Hraje uplifting, progressive a mainstage trance a rád přidá i rychlejší věci kolem 145 až 150 BPM, kterým říká bouncy trance. Jeho sety stojí na melodiích a pořádné gradaci. Naplno ho uslyšíte v Havenu, jeho měsíční sérii mixů.',
 
   // 'band.line' deliberately omitted — falls back to the English string in
   // `./en.ts`. Kept English on the Czech page too, same call as `headline`
@@ -66,6 +66,7 @@ export default {
   'mixcard.listenOnMixcloud': 'Poslechnout na Mixcloudu',
   'mixcard.playerSuffix': ' přehrávač',
   'mixcard.watchOnYouTube': 'Sledovat na YouTube',
+  'mixcard.listenOnSoundCloud': 'Poslechnout na SoundCloudu',
 
   'about.label': 'Bio',
 
@@ -107,5 +108,6 @@ export default {
   'media.haven003': 'Artwork Haven 003',
   'media.haven004': 'Artwork Haven 004',
   'media.haven005': 'Artwork Haven 005',
+  'media.haven007': 'Artwork Haven 007',
   'media.haven006': 'Artwork Haven 006',
 } as const;

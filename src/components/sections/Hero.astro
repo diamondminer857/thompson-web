@@ -72,7 +72,7 @@ const t = useTranslations(lang);
 
   {
     nextEvent && (
-      <a class="ticker" href="#shows">
+      <a class="ticker" href="#shows" data-ends={nextEvent.end}>
         <span class="dot" aria-hidden="true" />
         {t('hero.next')} {formatShort(nextEvent.start, lang)} / {nextEvent.place}
       </a>

@@ -20,7 +20,7 @@ const shown = older.slice(0, CAP);
 
   <div class="wide layout">
     <div class="numeral reveal">
-      <MixCard label={latest.label} number={latest.number} feed={latest.feed} youtube={latest.youtube} featured />
+      <MixCard label={latest.label} number={latest.number} feed={latest.feed} youtube={latest.youtube} soundcloud={latest.soundcloud} featured />
     </div>
 
     <div class="art reveal">
@@ -33,7 +33,7 @@ const shown = older.slice(0, CAP);
       <ul class="wide older">
         {shown.map((mix) => (
           <li>
-            <MixCard label={mix.label} number={mix.number} feed={mix.feed} youtube={mix.youtube} />
+            <MixCard label={mix.label} number={mix.number} feed={mix.feed} youtube={mix.youtube} soundcloud={mix.soundcloud} />
           </li>
         ))}
       </ul>

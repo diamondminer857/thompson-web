@@ -24,7 +24,7 @@ const t = useTranslations(lang);
 
 {
   featured ? (
-    <article class="row featured reveal">
+    <article class="row featured reveal" data-ends={event.end}>
       <time class="when" datetime={event.start}>
         {formatWhen(event.start, lang)}
       </time>
@@ -43,7 +43,7 @@ const t = useTranslations(lang);
       </div>
     </article>
   ) : (
-    <article class="row compact reveal">
+    <article class="row compact reveal" data-ends={event.end}>
       <time class="date" datetime={event.start}>
         {formatShort(event.start, lang)}
       </time>

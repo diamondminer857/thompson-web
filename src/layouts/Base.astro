@@ -123,5 +123,18 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 
   <body>
     <slot />
+    <!-- The build drops shows that have ended, but the site is only built on a
+         push, so a show would stay "upcoming" until someone pushes. This takes
+         it off in the visitor's browser the moment its `end` passes. Inline and
+         last, so it runs before first paint. ponytail: the next show is not
+         promoted to the featured layout; it stays a compact row until a build. -->
+    <script is:inline>
+      document.querySelectorAll('[data-ends]').forEach((el) => {
+        if (Date.parse(el.dataset.ends) <= Date.now()) el.remove();
+      });
+      document.querySelectorAll('[data-empty]').forEach((el) => {
+        el.hidden = Boolean(el.parentElement.querySelector('[data-ends]'));
+      });
+    </script>
   </body>
 </html>

@@ -17,7 +17,7 @@ export default {
 
   'bio.short': 'Uplifting, progressive and mainstage trance, built for rooms that want to lift.',
   'bio.long':
-    'Tomáš Holinka plays as THOMPSON: uplifting, progressive, mainstage and bouncy trance, from Krnov, Czechia, and based in Lausanne, Switzerland, until December 2026. His interest in trance grew during his university studies in the Netherlands, and he started DJing in July 2025. His sets are melodic and emotionally engaging, with real drive, a clear musical progression and a strong connection with the crowd; tech trance and energetic melodic techno make occasional appearances. Haven, his monthly trance mix series, is where that sound is laid out in full. Bookings are open for club nights, festivals, opening and support slots, and extended sets.',
+    'THOMPSON is Tomáš Holinka, a DJ from Krnov, Czechia. He got into trance while studying in the Netherlands. He plays uplifting, progressive and mainstage trance, and likes to throw in faster tracks around 145 to 150 BPM, which he calls bouncy trance. His sets are built on melody and a proper build-up. Haven, his monthly mix series, is where to hear it in full.',
 
   'band.line': 'We don’t just listen to music. We feel it.',
   'band.ariaLabel': '{line}, THOMPSON live',
@@ -61,6 +61,7 @@ export default {
   'mixcard.listenOnMixcloud': 'Listen on Mixcloud',
   'mixcard.playerSuffix': ' player',
   'mixcard.watchOnYouTube': 'Watch on YouTube',
+  'mixcard.listenOnSoundCloud': 'Listen on SoundCloud',
 
   'about.label': 'About',
 
@@ -102,5 +103,6 @@ export default {
   'media.haven003': 'Haven 003 artwork',
   'media.haven004': 'Haven 004 artwork',
   'media.haven005': 'Haven 005 artwork',
+  'media.haven007': 'Haven 007 artwork',
   'media.haven006': 'Haven 006 artwork',
 } as const;

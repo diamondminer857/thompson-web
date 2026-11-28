@@ -29,9 +29,9 @@ const overflow = rest.length - shown.length;
   <section class="block" id="shows">
     <p class="label reveal">{t('shows.label')}</p>
 
-    {featured ? (
+    {featured && (
       <>
-        <div class="wide feature">
+        <div class="wide feature" data-ends={featured.end}>
           <div class="detail">
             <EventRow event={featured} featured />
           </div>
@@ -60,9 +60,9 @@ const overflow = rest.length - shown.length;
           </p>
         )}
       </>
-    ) : (
-      <p class="empty reveal">{t('shows.empty')}</p>
     )}
+
+    <p class="empty reveal" data-empty hidden={Boolean(featured)}>{t('shows.empty')}</p>
   </section>
 }
 
