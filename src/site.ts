@@ -24,7 +24,7 @@ export const site = {
   /** Genre/brand terms — deliberately the same on both language versions
    * (see the "keep scene terms in English" call for the Czech build), so
    * these live here rather than in `src/i18n/*.ts`. `base` is the one field
-   * that does still vary (Krnov, CZ / Krnov, ČR) — see `site.base` in the
+   * that does still vary (Czechia / Česko) — see `site.base` in the
    * dictionaries. */
   strapline: 'Uplifting / Progressive / Mainstage Trance',
 

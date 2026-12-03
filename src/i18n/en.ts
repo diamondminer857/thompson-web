@@ -13,7 +13,7 @@ export default {
 
   'meta.description': 'Haven: a monthly mix series. Bookings open.',
 
-  'site.base': 'Krnov, CZ / Lausanne, CH (2026)',
+  'site.base': 'Czechia / Switzerland',
 
   'bio.short': 'Uplifting, progressive and mainstage trance, built for rooms that want to lift.',
   'bio.long':

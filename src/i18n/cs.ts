@@ -16,7 +16,7 @@ export default {
 
   'meta.description': 'Haven: měsíční mixová série. Booking otevřený.',
 
-  'site.base': 'Krnov, ČR / Lausanne, CH (2026)',
+  'site.base': 'Česko / Švýcarsko',
 
   'bio.short': 'Trance, u kterého jdou ruce nahoru.',
   'bio.long':
