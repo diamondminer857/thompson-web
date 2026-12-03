@@ -1,0 +1,92 @@
+---
+/**
+ * The 2027 shell: black, the two faces, nothing else. Independent of
+ * `Base.astro` and `global.css` (no light mode, no intro screen).
+ */
+import { Font } from 'astro:assets';
+import '../styles/next.css';
+import { site } from '../site';
+import { getLangFromUrl, useTranslations, withLang } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** The language-neutral path of the page, for reciprocal `hreflang` alternates. */
+  hrefLangPath?: string;
+  canonicalPath?: string;
+}
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const {
+  title = `${site.name} | ${site.strapline}`,
+  description = `${site.strapline}. ${t('meta.description')}`,
+  noindex = false,
+  hrefLangPath,
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const canonical = new URL(canonicalPath, Astro.site).href;
+const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    {hrefLangPath && (
+      <>
+        <link rel="alternate" hreflang="en" href={new URL(withLang(hrefLangPath, 'en'), Astro.site).href} />
+        <link rel="alternate" hreflang="cs" href={new URL(withLang(hrefLangPath, 'cs'), Astro.site).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL(withLang(hrefLangPath, 'en'), Astro.site).href} />
+      </>
+    )}
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000000" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'cs' ? 'cs_CZ' : 'en_GB'} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Only the weights this page sets type in: Unbounded 800, Space Grotesk 400 and 700. */}
+    <Font cssVariable="--font-display" preload={[{ weight: 800 }]} />
+    <Font cssVariable="--font-body" preload={[{ weight: 400 }, { weight: 700 }]} />
+
+    <script is:inline>
+      /* Before first paint: `js` holds fitted type back until it is sized,
+         `motion` holds back what the load animation brings in. If the page's
+         script never arrives, `ready` shows everything after four seconds. */
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
+        setTimeout(() => root.classList.add('ready'), 4000);
+      })();
+    </script>
+
+    {beacon && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />
+    )}
+  </head>
+
+  <body>
+    <slot />
+  </body>
+</html>

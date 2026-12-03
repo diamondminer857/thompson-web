@@ -1,0 +1,1327 @@
+/* Thompson 2027. The look of the approved Haven cover
+   (scripts/haven-art/template.html): pure black, photos in black and white
+   under cyan, Unbounded 800 set huge with its ink on one margin, numbers in
+   the gradient. No greys, no cards, no rules, no light mode. */
+
+:root {
+  --cyan: #5be3ff;
+  --pink: #ff5fc0;
+  --grad: linear-gradient(90deg, var(--cyan), var(--pink));
+
+  /* 92 px at 1440, 20 px on a phone. */
+  --m: clamp(20px, 6.4vw, 120px);
+  /* Between index sections: 160 px at 1440, 96 on a phone. */
+  --gap: clamp(96px, 11.1vw, 160px);
+
+  --d-l: clamp(44px, 6.667vw, 96px);
+  --d-m: clamp(30px, 3.889vw, 56px);
+  --d-s: clamp(20px, 2.222vw, 32px);
+  --label: 15px;
+  --body: 20px;
+
+  /* Unbounded's caps sit this far inside a line box of line-height 0.92,
+     above and below: taken off wherever ink has to land on a margin. */
+  --cap: 0.085em;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --m: 20px;
+    --label: 13px;
+    --body: 17px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #000;
+  color: #fff;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.motion {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  font: 400 var(--body) / 1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+img,
+video,
+canvas,
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Type ---------- */
+
+.d {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* One word, and it stays one: split into letters for its reveal, a word wider
+   than its column (TERMÍNY) would otherwise break between two of them. */
+.d-l {
+  font-size: var(--d-l);
+  white-space: nowrap;
+}
+
+.d-m {
+  font-size: var(--d-m);
+  line-height: 1;
+}
+
+.d-s {
+  font-size: var(--d-s);
+  line-height: 1;
+}
+
+.label {
+  font: 700 var(--label) / 1.2 var(--font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.body {
+  max-width: 52ch;
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* Numbers, and only numbers. Left to right across the number itself. */
+.grad {
+  display: inline-block;
+  /* A number never breaks, nor do the digit windows it is rolled in. */
+  white-space: nowrap;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ink on the margin: the first glyph's side bearing comes off the left. */
+[data-bearing],
+.fit {
+  margin-left: calc(var(--lsb, 0) * -1em);
+}
+
+/* A fitted line: its ink is as wide as its column (`fit.ts`). */
+.fit-col {
+  container-type: inline-size;
+}
+
+.fit {
+  display: block;
+  font-size: calc(100cqi / var(--em));
+  white-space: nowrap;
+}
+
+/* Lines are set tight (0.92), and a Czech accent would crowd the line above. */
+.fit + .accented {
+  margin-top: 0.2em;
+}
+
+/* The line under a fitted one, at its size (008 under HAVEN). */
+.fit-follow {
+  font-size: calc(100cqi / var(--fit-em));
+}
+
+/* Held back until the real font has been measured, so no line shows at the
+   estimate or in the fallback face. */
+.js:not(.ready) .fit:not(.is-fit) {
+  visibility: hidden;
+}
+
+/* While its letters rise, a line is cut at its foot. Room is left above for
+   Czech accents; the clip comes off once the letters are home. */
+.is-rising {
+  clip-path: inset(-0.4em -0.2em 0 -0.2em);
+}
+
+[data-word],
+[data-char] {
+  display: inline-block;
+}
+
+/* ---------- Links ---------- */
+
+.link {
+  position: relative;
+  display: inline-block;
+  /* clip, not hidden: hidden would put the link's baseline at the foot of its box. */
+  overflow: clip;
+}
+
+.link > span {
+  display: block;
+  transition: transform 0.3s var(--ease);
+}
+
+.link > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (hover: hover) {
+  :root:not(.is-scrolling) .link:hover > span:first-child {
+    transform: translateY(-100%);
+  }
+
+  :root:not(.is-scrolling) .link:hover > span + span {
+    transform: none;
+  }
+}
+
+.link:focus-visible > span:first-child {
+  transform: translateY(-100%);
+}
+
+.link:focus-visible > span + span {
+  transform: none;
+}
+
+/* A row of links in Label. The list takes Label's size and leading itself,
+   so a stacked list is as tight as its type. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 2.2em;
+  font-size: var(--label);
+  line-height: 1.2;
+}
+
+/* Set against the right margin, as THOMPSON is on the cover: the tracking
+   after the last letter is taken back so the ink ends on the margin. */
+.at-right {
+  justify-content: flex-end;
+  margin-right: -0.18em;
+  text-align: right;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
+.row-end {
+  align-items: last baseline;
+}
+
+/* ---------- Nav ---------- */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px var(--m);
+  transition:
+    transform 0.6s var(--ease),
+    background-color 0.3s;
+}
+
+/* Over the hero's footage: the cover's own darkening behind the mark. It
+   has no edge, so it is not a bar. */
+.nav::before {
+  position: absolute;
+  inset: 0 0 -72px;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.8), transparent);
+  content: '';
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+/* Further down (`ui.ts`), where type and photos pass under it: black behind
+   the words and gone by its foot. A band of flat black had an edge that cut
+   through HAVEN and through every photo it came back over. */
+.nav.is-solid::before {
+  inset: 0 0 -40px;
+  background: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.75) 70%, transparent);
+}
+
+.mark {
+  flex: none;
+}
+
+.nav.is-away:not(:focus-within) {
+  transform: translateY(calc(-100% - 72px));
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2.2em;
+  margin-right: -0.18em;
+  font-size: var(--label);
+}
+
+.nav-menu {
+  display: none;
+  margin-right: -0.18em;
+}
+
+.lang {
+  display: flex;
+  gap: 0.5em;
+}
+
+.lang a:not([aria-current]),
+.lang span {
+  opacity: 0.45;
+}
+
+.lang a:hover,
+.lang a:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .nav {
+    padding-block: 20px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-menu {
+    display: block;
+  }
+}
+
+.menu {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 20px var(--m) max(var(--m), 36px);
+  border: 0;
+  background: #000;
+  color: #fff;
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.menu::backdrop {
+  background: #000;
+}
+
+.menu-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-links {
+  display: grid;
+  gap: 0.16em;
+  font-size: var(--d-l);
+}
+
+/* Room above the cap line inside the clip, for the accent of TERMÍNY. */
+.menu-links a {
+  display: block;
+  margin-top: -0.2em;
+  padding-top: 0.2em;
+  overflow: hidden;
+}
+
+.menu-links span {
+  display: block;
+}
+
+/* ---------- Posters ---------- */
+
+.poster {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.poster-media,
+.poster-scrim,
+.wall,
+.wall-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Any photo or video, as it comes: black and white, lifted, cyan multiplied
+   over it. --lift is per image; --lift-step raises it where a crop is darker
+   (a phone's slice of a wide photo), --contrast pushes a noisy one's grain
+   back into black. */
+.tinted {
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+}
+
+.tinted > img,
+.tinted > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(calc(var(--lift, 1.9) * var(--lift-step, 1))) contrast(var(--contrast, 1.1));
+}
+
+/* The hero's still: what its video shows until it plays, and all it shows
+   where it does not (reduced motion, data saving). */
+.hero video {
+  background: url('/next-hero.jpg') center / cover;
+}
+
+@media (orientation: portrait) {
+  .hero video {
+    background-image: url('/next-hero-tall.jpg');
+  }
+}
+
+.tinted::after {
+  position: absolute;
+  inset: 0;
+  background: var(--cyan);
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Taller than its frame, so it can drift against the scroll. */
+.poster-media > img,
+.poster-media > video {
+  position: absolute;
+  top: -8%;
+  left: 0;
+  height: 116%;
+}
+
+/* Black under the type, and a little at the top for the mark. */
+.poster-scrim {
+  background:
+    linear-gradient(to top, #000 22%, rgb(0 0 0 / 0.8) 38%, transparent 66%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 22%);
+}
+
+/* The type block at the bottom left, its last baseline on the margin. */
+.poster-type {
+  padding: 140px var(--m) calc(max(var(--m), 36px) + env(safe-area-inset-bottom));
+}
+
+/* --cap is in the em of the line itself, and a line's size is not its
+   wrapper's: the number under a fitted line, and the fitted address. */
+.poster-type > .row:last-child:has(.fit-follow) {
+  margin-bottom: calc(100cqi / var(--fit-em) * -0.085);
+}
+
+.poster-type > :last-child > .fit,
+.booking-mail > .fit,
+.booking-mail > .mail-narrow > .fit:last-child {
+  margin-bottom: calc(var(--cap) * -1);
+}
+
+/* ---------- Hero ---------- */
+
+.hero .row {
+  margin-top: 28px;
+}
+
+/* Beside a long place name the headline keeps its line; it is the place
+   that wraps. */
+@media (min-width: 721px) {
+  .hero .row > .d-s {
+    flex: 0 0 auto;
+    max-width: 60%;
+  }
+
+  .hero .row > p.label {
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+/* The next show: its date, then the place. */
+.hero .row > p.label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.2em;
+}
+
+/* What the load animation brings in. */
+.motion:not(.ready) .hero .poster-media,
+.motion:not(.ready) [data-hero-row],
+.motion:not(.ready) .nav {
+  opacity: 0;
+}
+
+/* ---------- Shows ---------- */
+
+/* The raised hands are the point of the photo: they stay above the type. */
+.shows .tinted > img {
+  object-position: 50% 88%;
+}
+
+.shows-title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* An upright frame takes a slice of the crowd photo and would leave the hands
+   under the scrim: there it is set larger and higher, on his head and one
+   raised hand, and lifted a step. */
+@media (orientation: portrait) {
+  .shows .tinted {
+    --lift-step: 1.25;
+  }
+
+  .shows .poster-media > img {
+    top: -35%;
+    height: 130%;
+    object-position: 94% 50%;
+  }
+}
+
+/* Two lines of a title are one size, the longer one's: it runs margin to
+   margin and the shorter one stops short. */
+.shows-title .fit {
+  font-size: calc(100cqi / var(--fit-em));
+}
+
+.shows-meta {
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+  max-width: 34ch;
+}
+
+.shows-meta .links {
+  justify-content: flex-end;
+}
+
+/* A tablet held upright: a long place name beside the date broke into three
+   lines against the title. Under the date instead, as on a phone. */
+@media (max-width: 960px) {
+  .shows .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .shows-meta {
+    justify-items: start;
+    max-width: none;
+    text-align: left;
+  }
+
+  .shows-meta .links {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Index sections ---------- */
+
+.index {
+  padding: var(--gap) var(--m) 0;
+}
+
+/* A word at the left, what it has to say on the page's second column line:
+   the one the About text stands on, a margin after five twelfths of the page. */
+.split {
+  display: grid;
+  grid-template-columns: calc(41.667% - var(--m) * 0.16667) 1fr;
+  align-items: start;
+  column-gap: var(--m);
+}
+
+/* Display L, but never wider than its column: TERMÍNY is, by a little, and
+   would run into the sentence beside it (--em is the word's width, from the build). */
+.split-word .d-l {
+  font-size: min(var(--d-l), calc(100cqi / var(--em)));
+}
+
+.split-side {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  /* The sentence starts on the word's cap line. */
+  padding-top: calc(var(--d-l) * 0.085);
+}
+
+.rows {
+  padding: 0 var(--m);
+}
+
+.index > .rows {
+  margin-top: 40px;
+  padding: 0;
+}
+
+.rows-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-block: 14px;
+  transition: opacity 0.4s var(--ease);
+}
+
+/* The row under the pointer stays; the others step back. */
+@media (hover: hover) {
+  :root:not(.is-scrolling) .rows:has(.rows-row:hover) .rows-row:not(:hover) {
+    opacity: 0.35;
+  }
+}
+
+.rows:has(.rows-row:focus-within) .rows-row:not(:focus-within) {
+  opacity: 0.35;
+}
+
+.downloads .rows-row {
+  display: grid;
+  grid-template-columns: calc(var(--d-m) * 2.4) 1fr auto;
+  padding-block: 18px;
+}
+
+/* The Shows page: every show after the next one. The date, what and where,
+   and the way to it. */
+.dates .rows-row {
+  display: grid;
+  grid-template-columns: calc(var(--d-m) * 3.7) minmax(0, 1fr) auto;
+  padding-block: 24px;
+}
+
+.dates-what {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .dates .rows-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+    padding-block: 18px;
+  }
+
+  .dates-what {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Statement ---------- */
+
+.statement {
+  padding: var(--gap) var(--m) 0;
+}
+
+/* As tall as its three fitted lines will be, known from the build, so
+   nothing under it moves when the font arrives. */
+.statement-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(100cqi * var(--h));
+}
+
+/* ---------- Haven ---------- */
+
+#haven {
+  margin-top: var(--gap);
+}
+
+/* On the Haven page it is the first screen. */
+#haven.lead {
+  margin-top: 0;
+}
+
+/* The wall comes out of the black above it and goes back into it under the
+   type. At the top it is held black and then let go slowly, so the bars have
+   no common line to start on. */
+.haven .poster-scrim {
+  background:
+    linear-gradient(to top, #000 20%, rgb(0 0 0 / 0.7) 40%, transparent 70%),
+    linear-gradient(
+      to bottom,
+      #000 0%,
+      rgb(0 0 0 / 0.98) 5%,
+      rgb(0 0 0 / 0.9) 10%,
+      rgb(0 0 0 / 0.72) 15%,
+      rgb(0 0 0 / 0.45) 20%,
+      rgb(0 0 0 / 0.18) 25%,
+      transparent 30%
+    );
+}
+
+/* The three links of the newest episode hold one line beside its number. */
+.haven .links {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 1199px) {
+  .haven .row {
+    column-gap: 24px;
+  }
+
+  .haven .links {
+    gap: 1.2em;
+  }
+}
+
+.wall {
+  width: 100%;
+  height: 100%;
+}
+
+/* Behind the canvas, which is opaque once the light wall draws. Seen when it
+   cannot (no WebGL2, or its script failed): the same wall, still. Bars of
+   light, cyan at the left running to pink. */
+.wall-fallback {
+  background: var(--grad);
+  -webkit-mask:
+    repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 26px),
+    radial-gradient(120% 70% at 50% 42%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 75%);
+  -webkit-mask-composite: source-in;
+  mask:
+    repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 26px),
+    radial-gradient(120% 70% at 50% 42%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 75%);
+  mask-composite: intersect;
+}
+
+.episodes {
+  margin-top: calc(var(--gap) * 0.5);
+}
+
+.rows-last {
+  padding-top: 40px;
+}
+
+/* The Haven page: every earlier episode as its cover, in its own colours,
+   and where to hear it under it. The cover carries the number, in the
+   gradient: a second one under it said the same thing twice. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--gap) * 0.5) var(--m);
+  margin-top: calc(var(--gap) * 0.5);
+  padding: 0 var(--m);
+}
+
+.shelf > li {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.shelf-art {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #000;
+}
+
+.shelf-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+
+@media (hover: hover) {
+  :root:not(.is-scrolling) .shelf-art:hover > img {
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 1100px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The cover of the row under the pointer. It follows the pointer
+   (`ui.ts`) and opens from its centre. The frame is wider than it is tall:
+   it takes the middle of the cover, the photo and the number. */
+.cover {
+  --w: clamp(240px, 24vw, 380px);
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: var(--w);
+  aspect-ratio: 5 / 4;
+  margin: calc(var(--w) * -0.4) 0 0 calc(var(--w) / -2);
+  clip-path: inset(50%);
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+  transition: clip-path 0.7s var(--ease);
+}
+
+.cover.is-open {
+  clip-path: inset(0);
+}
+
+/* Shut while the page scrolls under a pointer that is not moving. */
+.is-scrolling .cover.is-open {
+  clip-path: inset(50%);
+}
+
+/* Not rendered until its row is first under the pointer, so a lazy image
+   costs nothing on a phone, where nothing hovers. Enlarged in a frame less
+   tall than the cover: the label, the mark, the rule and the strapline the
+   older covers print along their top and foot fall outside it. */
+.cover > img {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.25);
+}
+
+.cover img.is-on {
+  display: block;
+}
+
+/* ---------- About ---------- */
+
+.about {
+  display: grid;
+  grid-template-columns: 41.667% 1fr;
+  margin-top: var(--gap);
+}
+
+.about-photo {
+  position: relative;
+  min-height: 100vh;
+}
+
+.about-photo > img {
+  position: absolute;
+  top: -8%;
+  left: 0;
+  height: 116%;
+}
+
+.about-text {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 32px;
+  padding: var(--m) var(--m) 0;
+}
+
+/* Looser than the other display sizes: at 1.0 a comma touches the accent
+   of the line under it (TRANCE, over KTERÉHO). */
+.about-text .d-m {
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.about-text .label {
+  margin-top: 8px;
+}
+
+/* Between a phone and a wide screen the photo's column is narrow and tall:
+   the crop moves so his whole profile stays in it. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .about-photo > img {
+    object-position: 84% 30%;
+  }
+}
+
+@media (min-width: 1101px) {
+  .about-photo > img {
+    object-position: 68% 50%;
+  }
+}
+
+/* ---------- Gallery ---------- */
+
+.strip {
+  display: flex;
+  gap: 24px;
+  margin-top: 48px;
+  padding: 0 var(--m);
+  overflow-x: auto;
+  scroll-padding-inline: var(--m);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.strip li {
+  flex: none;
+  width: 28vw;
+  scroll-snap-align: start;
+}
+
+/* Three of them fill a tablet exactly and nothing says there are more: two,
+   and a piece of the third. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .strip li {
+    width: 40vw;
+  }
+}
+
+.shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  cursor: inherit;
+}
+
+.shot:focus-visible {
+  outline-offset: -2px;
+}
+
+.shot > img,
+.shot::after,
+.booking .tinted > img,
+.booking .tinted::after {
+  transition:
+    filter 0.6s var(--ease),
+    opacity 0.6s var(--ease);
+}
+
+/* Its own colours under the pointer; on a phone, for the one in the middle. */
+@media (hover: hover) {
+  :root:not(.is-scrolling) .shot:hover > img {
+    filter: none;
+  }
+
+  :root:not(.is-scrolling) .shot:hover::after {
+    opacity: 0;
+  }
+}
+
+.shot:focus-visible > img,
+.shot.is-centre > img {
+  filter: none;
+}
+
+.shot:focus-visible::after,
+.shot.is-centre::after {
+  opacity: 0;
+}
+
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: #fff;
+}
+
+.lightbox::backdrop {
+  background: #000;
+}
+
+.lightbox img {
+  width: 100%;
+  height: 100%;
+  padding: 72px var(--m) 88px;
+  object-fit: contain;
+}
+
+.lightbox-bar {
+  position: absolute;
+  inset: auto var(--m) 32px;
+  display: flex;
+  gap: 2.2em;
+}
+
+.lightbox-bar [data-close] {
+  margin-left: auto;
+  margin-right: -0.18em;
+}
+
+/* ---------- Booking ---------- */
+
+.booking {
+  margin-top: var(--gap);
+}
+
+/* The word on the address, where he is based at the right on the word's baseline. */
+.booking .poster-type {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 48px;
+}
+
+.booking-word {
+  white-space: nowrap;
+}
+
+.booking-base {
+  grid-area: 1 / 2;
+}
+
+/* The hands and the mixer are in the lower half of the photo. */
+.booking .tinted > img {
+  object-position: 50% 100%;
+}
+
+/* In an upright frame the photo fills the height and its foot, where the
+   hands are, would sit under the scrim: there it is set larger and higher, on
+   the hand at the faders. */
+@media (orientation: portrait) {
+  .booking .poster-media > img {
+    top: -34%;
+    height: 130%;
+    object-position: 66% 50%;
+  }
+}
+
+.booking-mail {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 18px;
+}
+
+.mail-narrow {
+  display: none;
+}
+
+.booking-mail:focus-visible {
+  outline-offset: 12px;
+}
+
+/* The photo comes up in its own colours while the address is under the pointer. */
+@media (hover: hover) {
+  :root:not(.is-scrolling) .booking:has(.booking-mail:hover) .tinted > img {
+    filter: none;
+  }
+
+  :root:not(.is-scrolling) .booking:has(.booking-mail:hover) .tinted::after {
+    opacity: 0;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 28px 48px;
+  padding: 56px var(--m) calc(56px + env(safe-area-inset-bottom));
+}
+
+.footer .links {
+  margin-right: auto;
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 720px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .row .at-right,
+  .row .at-right .links {
+    justify-content: flex-start;
+    justify-items: start;
+    margin-right: 0;
+    text-align: left;
+  }
+
+  .haven .row {
+    flex-direction: row;
+  }
+
+  .mail-wide {
+    display: none;
+  }
+
+  .mail-narrow {
+    display: block;
+  }
+
+  .booking-mail {
+    margin-top: 12px;
+  }
+
+
+  .hero .row {
+    margin-top: 18px;
+  }
+
+  .poster-type {
+    padding-top: 110px;
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+
+  .links {
+    gap: 0.6em 1.6em;
+  }
+
+  .rows-row {
+    padding-block: 10px;
+  }
+
+  .downloads .rows-row {
+    grid-template-columns: calc(var(--d-m) * 2.2) minmax(0, 1fr) auto;
+    padding-block: 14px;
+  }
+
+  .downloads .d-s {
+    overflow-wrap: anywhere;
+  }
+
+  /* The three words do not fit one line in Czech: CLOSE goes to the top
+     right, where the menu has it. */
+  .lightbox-bar {
+    gap: 1.2em;
+  }
+
+  .lightbox-bar button {
+    white-space: nowrap;
+  }
+
+  .lightbox-bar [data-close] {
+    position: fixed;
+    top: 34px;
+    right: var(--m);
+    margin: 0;
+  }
+
+  .about {
+    grid-template-columns: 1fr;
+  }
+
+  .about-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+
+  .about-text {
+    padding: 48px var(--m) 0;
+    gap: 24px;
+  }
+
+  .strip {
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .strip li {
+    width: 72vw;
+  }
+
+}
+
+/* ---------- Narrow: a phone, and a tablet held upright ---------- */
+
+@media (max-width: 960px) {
+  /* Three links no longer fit on a line beside the number: they stack at the
+     right, their last baseline on the number's, their ink on the margin. */
+  .haven .row {
+    align-items: last baseline;
+    column-gap: 12px;
+  }
+
+  .haven .row .at-right {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45em;
+    margin-right: -0.18em;
+    text-align: right;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Where he is based comes after the address. */
+  .booking .poster-type {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-base {
+    grid-area: auto;
+    margin: 20px 0 0;
+    text-align: left;
+  }
+
+  /* The mark and the year on one row, the links under them. */
+  .footer {
+    flex-wrap: wrap;
+  }
+
+  .footer .links {
+    order: 3;
+    width: 100%;
+  }
+
+  .footer > p {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Reduced motion: everything is simply there ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .link > span + span {
+    display: none;
+  }
+
+  .link > span:first-child {
+    transform: none !important;
+  }
+
+  .cover {
+    display: none;
+  }
+}
+
+/* ---------- Odometer (built by `motion.ts`) ---------- */
+
+/* A window one line tall onto a column of ten digits. Each column carries
+   its own slice of the number's gradient: --w is the number's width, --x
+   where this digit starts, both in em. */
+.roll {
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.grad.is-rolling {
+  background: none;
+}
+
+.roll-column,
+.roll-still {
+  display: block;
+  background: var(--grad) calc(var(--x) * -1em) 0 / calc(var(--w) * 1em) 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* What does not roll: the point in a date. */
+.roll-still {
+  display: inline-block;
+}
+
+.roll-column span {
+  display: block;
+  height: 1lh;
+}
+
+/* The narrowest phones: the row closes up so that TECHNICAL holds one line. */
+@media (max-width: 360px) {
+  .downloads .rows-row {
+    grid-template-columns: calc(var(--d-m) * 1.6) minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+}

@@ -1,0 +1,436 @@
+---
+/**
+ * The 2027 homepage, top to bottom, in the look of the approved Haven cover:
+ * black, photos tinted cyan, type huge on one margin, numbers in the gradient.
+ * Styles are in `src/styles/next.css`, behaviour in `src/scripts/next/`.
+ *
+ * With `only` it is one of the two pages under it instead, in the same nav and
+ * footer and made of the same sections, so they cannot drift apart: the Haven
+ * page (the Haven poster and every episode) or the Shows page (the next show's
+ * poster, every show after it, and the booking poster).
+ */
+import { Image, getImage } from 'astro:assets';
+import Mark from './Mark.astro';
+import Display from './Display.astro';
+import Link from './Link.astro';
+import { balance, bearing, inkEm } from '../../scripts/next/estimate';
+import { events, gallery, mixes, nextEvent, portrait, portraitAlt, press, site } from '../../site';
+import { alternatePath, getLangFromUrl, languages, useTranslations, withLang, type Lang } from '../../i18n';
+
+interface Props {
+  /** Poster-variant pages print their own line here. */
+  headline?: string;
+  /** Poster-variant pages have no `/cs` counterpart. */
+  showLangToggle?: boolean;
+  /** The show to feature. Defaults to the soonest one in `site.ts`; `null` is the empty state. */
+  event?: typeof nextEvent;
+  /** The shows after that one, soonest first. Defaults to the rest of the upcoming ones in `site.ts`. */
+  others?: NonNullable<typeof nextEvent>[];
+  /** The Haven page or the Shows page instead of the homepage. */
+  only?: 'haven' | 'shows';
+}
+const { headline = site.headline, showLangToggle = true, event = nextEvent, only } = Astro.props;
+const archive = only === 'haven';
+const showsPage = only === 'shows';
+const others =
+  Astro.props.others ??
+  events
+    .filter((show) => show !== event && new Date(show.end) > new Date())
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+/** Czech does not end a line on a one-letter preposition or conjunction (TRANCE, U / KTERÉHO): it stays with the word after it. */
+const tie = (text: string) => (lang === 'cs' ? text.replace(/(^|\s)([ksvzuoai])\s/gi, '$1$2\u00a0') : text);
+
+/** The homepage and the pages under it, in this page's language. */
+const home = withLang('/', lang);
+const under = (page: string) => withLang(`/${page}`, lang);
+/** A section of the homepage: an anchor on it, a link to it from the pages under it. */
+const at = (id: string) => (only ? `${home}#${id}` : `#${id}`);
+/** The page's own heading is its first; on the homepage that is THOMPSON. */
+const ShowsHeading = showsPage ? 'h1' : 'h2';
+
+const sections = [
+  ['shows', 'nav.shows'],
+  ['haven', 'nav.haven'],
+  ['about', 'nav.about'],
+  ['press', 'nav.press'],
+  ['booking', 'nav.book'],
+] as const;
+const langs = (Object.keys(languages) as Lang[]).map((code) => ({
+  code,
+  href: alternatePath(Astro.url.pathname, code),
+  current: code === lang,
+}));
+
+/** "29.08": the date as digits only, in the venue's time, so all of it takes the gradient. */
+const digits = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', day: '2-digit', month: '2-digit' })
+    .format(new Date(iso))
+    .replace('/', '.');
+const titleLines = event ? balance(event.title, 10) : [];
+
+/** The statement, a sentence to a line, a long sentence over two. */
+const statement = (t('band.line').match(/[^.!?]+[.!?]*/g) ?? []).flatMap((sentence) => balance(sentence));
+/** The height of its lines in column widths, so the fitted type has its room before it is sized. */
+const statementHeight = statement.reduce((sum, line) => sum + 0.92 / inkEm(line), 0).toFixed(4);
+
+const latest = mixes[0];
+/** Under the poster: the five episodes before the newest, which the poster already is. The rest are a link away, on the Haven page, which lists them all. */
+const earlier = archive ? mixes.slice(1) : mixes.slice(1, 6);
+const listen = (mix: (typeof mixes)[number]) => [
+  ...(mix.youtube ? [{ href: mix.youtube, text: 'YouTube', label: t('mixcard.watchOnYouTube') }] : []),
+  { href: mix.url, text: 'Mixcloud', label: t('mixcard.listenOnMixcloud') },
+  ...(mix.soundcloud ? [{ href: mix.soundcloud, text: 'SoundCloud', label: t('mixcard.listenOnSoundCloud') }] : []),
+];
+
+/** How far each photo is lifted before the cyan goes over it: a night shot needs more than a lit one. */
+const lift = [0.95, 1.5, 1.2, 1.0, 1.05, 0.75];
+/** By the photo's place in `site.ts`, as `lift` is. The last there is a daylight room: lifted like the night shots it is one pale cyan. */
+const contrast = [1.1, 1.1, 1.1, 1.1, 1.1, 1.5];
+/**
+ * The order here, not the one in `site.ts`: the crowd with its arms up leads,
+ * the heart of hands follows, and his face, which the About portrait has just
+ * shown, comes last.
+ */
+const order = [1, 2, 3, 4, 5, 0];
+const shots = await Promise.all(
+  order.flatMap((index) => {
+    const shot = gallery[index];
+    return shot?.src ? [getImage({ src: shot.src, width: 1600 }).then((full) => ({ ...shot, src: shot.src!, full: full.src, lift: lift[index], contrast: contrast[index] }))] : [];
+  }),
+);
+
+const downloads = (['kit', 'logoPack', 'photoPack', 'rider'] as const).map((key, index) => ({
+  number: String(index + 1).padStart(2, '0'),
+  // The file type has its own column, so "(PDF)" comes off the name.
+  name: t(`press.${key}`).replace(/\s*\(.+\)$/, ''),
+  href: press[key] ?? `mailto:${site.bookingEmail}`,
+  type: press[key]?.split('.').pop() ?? t('press.onRequest'),
+}));
+
+const socials = [
+  ['Instagram', site.instagram],
+  ['Facebook', site.facebook],
+  ['Mixcloud', site.mixcloud],
+  ['SoundCloud', site.soundcloud],
+  ['YouTube', site.youtube],
+] as const;
+---
+
+<header class="nav" data-nav>
+  <a class="nav-mark" href={only ? home : '#top'} aria-label={only ? t('havenPage.backHomeAria') : t('nav.backToTop')}><Mark /></a>
+  <nav class="nav-links" aria-label={t('nav.section')}>
+    <ul class="links">
+      {sections.map(([id, key]) => <li><Link href={at(id)} text={t(key)} /></li>)}
+    </ul>
+    {showLangToggle && (
+      <p class="lang label">
+        {langs.map(({ code, href, current }, index) => (
+          <>
+            {index > 0 && <span aria-hidden="true">/</span>}
+            <a href={href} hreflang={code} aria-current={current ? 'true' : undefined} aria-label={current ? undefined : t('nav.switchLang')}>{code}</a>
+          </>
+        ))}
+      </p>
+    )}
+  </nav>
+  <button class="nav-menu label" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>{t('nav.menu')}</button>
+</header>
+
+<dialog class="menu" id="menu" aria-label={t('nav.menu')} data-menu>
+  <div class="menu-bar">
+    <Mark />
+    <button class="label" type="button" data-menu-close>{t('lightbox.close')}</button>
+  </div>
+  <nav aria-label={t('nav.section')}>
+    <ul class="menu-links">
+      {sections.map(([id, key]) => <li><a class="d d-l" href={at(id)}><span>{t(key)}</span></a></li>)}
+    </ul>
+  </nav>
+  {showLangToggle && (
+    <p class="lang label">
+      {langs.map(({ code, href, current }, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true">/</span>}
+          <a href={href} hreflang={code} aria-current={current ? 'true' : undefined} aria-label={current ? undefined : t('nav.switchLang')}>{code}</a>
+        </>
+      ))}
+    </p>
+  )}
+</dialog>
+
+<main>
+  {!only && (
+  <section class="poster hero" id="top">
+    {/* Its own footage, not `heroVideo` from site.ts: that one is blurred and dimmed for the old hero. This is the
+        60 fps studio clip of his hands on the decks at half speed, looped. An upright screen gets its own cut of it
+        (public/next-hero-tall.mp4, a 9:16 window that stays on him): the middle of the wide one is two half hands.
+        The still it starts on is the video's background in next.css, where it can follow the orientation too. */}
+    <div class="poster-media tinted" style="--lift:1.55" data-parallax>
+      <video muted loop playsinline preload="none" aria-hidden="true" data-hero-video>
+        <source src="/next-hero-tall.mp4" type="video/mp4" media="(orientation: portrait)" />
+        <source src="/next-hero.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="poster-scrim"></div>
+    <div class="poster-type fit-col">
+      <Display as="h1" text={site.name} fit />
+      <div class="row" data-hero-row>
+        <p class="d d-s" data-bearing style={`--lsb:${bearing(headline)}`}>{headline}</p>
+        {event && (
+          <p class="label at-right" data-ends={event.end}>
+            <time datetime={event.start}><span class="grad">{digits(event.start)}</span></time>
+            <span>{event.place}</span>
+          </p>
+        )}
+        <Link class="at-right" href="#booking" text={t('marquee.bookingsOpen')} hidden={Boolean(event)} data-empty />
+      </div>
+    </div>
+  </section>
+  )}
+
+  {!archive && (<>
+  {event && (
+    <section class="poster shows" id="shows" data-ends={event.end}>
+      <div class="poster-media tinted" style="--lift:1.45" data-parallax>
+        <Image src={gallery[1].src!} alt={t('media.gallery2')} widths={[800, 1440, 2400]} sizes="100vw" />
+      </div>
+      <div class="poster-scrim"></div>
+      <div class="poster-type fit-col" style={`--fit-em:${Math.max(...titleLines.map(inkEm))}`}>
+        <ShowsHeading class="shows-title">
+          <span class="sr-only">{t('shows.label')}: </span>
+          {titleLines.map((line) => <Display text={line} fit />)}
+        </ShowsHeading>
+        <div class="row row-end">
+          <p class="d fit-follow">
+            <time datetime={event.start}><span class="grad" data-roll data-bearing style={`--lsb:${bearing(digits(event.start))}`}>{digits(event.start)}</span></time>
+          </p>
+          <div class="at-right shows-meta">
+            <p class="label">{event.place}</p>
+            <ul class="links">
+              {event.soldOut
+                ? <li class="label">{t('shows.soldOut')}</li>
+                : <li><Link href={event.url} text={t('shows.details')} target="_blank" rel="noopener" /></li>}
+              <li><Link href={withLang('/event.ics', lang)} text={t('shows.addToCalendar')} /></li>
+              {!only && others.length > 0 && <li><Link href={under('shows')} text={t('shows.allShows', { count: others.length + 1 })} /></li>}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="index split" id={event ? undefined : 'shows'} hidden={Boolean(event)} data-empty="shows">
+    <div class="split-word fit-col">
+      <Display as={ShowsHeading} class="d-l" text={t('shows.label')} />
+    </div>
+    <div class="split-side">
+      <p class="body">{tie(t(showsPage ? 'showsPage.empty' : 'shows.empty'))}</p>
+      <Link href="#booking" text={t('nav.book')} />
+    </div>
+  </section>
+
+  {showsPage && others.length > 0 && (
+    <section class="index">
+      <h2 class="sr-only">{t('showsPage.allShows')}</h2>
+      <ol class="rows dates">
+        {others.map((show) => (
+          <li class="rows-row" data-ends={show.end}>
+            <p class="d d-m"><time datetime={show.start}><span class="grad">{digits(show.start)}</span></time></p>
+            <div class="dates-what">
+              <p class="d d-s">{show.title}</p>
+              <p class="label">{show.place}</p>
+            </div>
+            {show.soldOut
+              ? <p class="label at-right">{t('shows.soldOut')}</p>
+              : <Link class="at-right" href={show.url} text={t('shows.details')} aria-label={`${t('shows.details')}, ${show.title}`} target="_blank" rel="noopener" />}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+  </>)}
+
+  {!only && (
+  <section class="statement fit-col">
+    <p class="statement-lines" style={`--h:${statementHeight}`} data-statement>
+      {statement.map((line) => <Display text={line} fit />)}
+    </p>
+  </section>
+  )}
+
+  {!showsPage && (
+  <section id="haven" class:list={{ lead: archive }}>
+    <div class="poster haven" data-wall-poster>
+      <div class="wall-fallback" aria-hidden="true"></div>
+      <canvas class="wall" data-wall aria-hidden="true"></canvas>
+      <div class="poster-scrim"></div>
+      <div class="poster-type fit-col" style={`--fit-em:${inkEm(latest.label)}`}>
+        <Display as={archive ? 'h1' : 'h2'} text={latest.label} fit />
+        <div class="row row-end" data-episode={0} data-beside>
+          <p class="d fit-follow">
+            <span class="grad" data-roll data-bearing style={`--lsb:${bearing(latest.number)}`}>{latest.number}</span>
+          </p>
+          <ul class="links at-right">
+            {listen(latest).map(({ href, text, label }) => (
+              <li><Link href={href} text={text} aria-label={`${label}, ${latest.label} ${latest.number}`} target="_blank" rel="noopener" /></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {archive ? (
+    <ul class="shelf">
+      {earlier.map((mix) => (
+        <li>
+          <a class="shelf-art" href={mix.url} target="_blank" rel="noopener" aria-label={`${mix.label} ${mix.number}, ${t('mixcard.listenOnMixcloud')}`}>
+            {mix.artwork.src && <Image src={mix.artwork.src} alt="" widths={[480, 800, 1080]} sizes="(max-width: 720px) 100vw, (max-width: 1100px) 44vw, 28vw" loading="lazy" />}
+          </a>
+          <ul class="links">
+            {listen(mix).map(({ href, text, label }) => (
+              <li><Link href={href} text={text} aria-label={`${label}, ${mix.label} ${mix.number}`} target="_blank" rel="noopener" /></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    ) : (
+    <ol class="rows episodes" reversed start={mixes.length - 1} data-episodes>
+      {earlier.map((mix, index) => (
+        <li class="rows-row" data-episode={index + 1}>
+          <a class="d d-l" href={mix.url} target="_blank" rel="noopener" aria-label={`${mix.label} ${mix.number}, ${t('mixcard.listenOnMixcloud')}`}>
+            <span class="grad" data-bearing style={`--lsb:${bearing(mix.number)}`}>{mix.number}</span>
+          </a>
+          <ul class="links at-right">
+            {listen(mix).map(({ href, text, label }) => (
+              <li><Link href={href} text={text} aria-label={`${label}, ${mix.label} ${mix.number}`} target="_blank" rel="noopener" /></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      {!archive && (
+        <li class="rows-row rows-last">
+          <Link href={under('haven')} text={t('haven.allEpisodes', { count: mixes.length })} />
+        </li>
+      )}
+    </ol>
+    )}
+    {/* In its own colours, as a gallery photo under the pointer is: tinted, its "#005" was a second, flat cyan
+        number beside the row's gradient one. Enlarged inside its frame: the older covers carry a label, a rule and a
+        strapline along their edges, which the 2027 look has dropped. */}
+    <div class="cover" aria-hidden="true" data-cover>
+      {(archive ? [latest] : [latest, ...earlier]).map((mix) => mix.artwork.src && <Image src={mix.artwork.src} alt="" width={1080} height={1080} loading="lazy" />)}
+    </div>
+  </section>
+  )}
+
+  {!only && (<>
+  <section class="about" id="about">
+    <h2 class="sr-only">{t('about.label')}</h2>
+    {portrait.src && (
+      <div class="about-photo tinted" style="--lift:1.1" data-parallax>
+        <Image src={portrait.src} alt={t('media.portrait')} widths={[600, 900, 1400]} sizes="(max-width: 720px) 100vw, 42vw" />
+      </div>
+    )}
+    <div class="about-text">
+      <p class="d d-m">{tie(t('bio.short'))}</p>
+      <p class="body">{tie(t('bio.long'))}</p>
+      <p class="label">{t('site.base')}</p>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div class="index">
+      <Display as="h2" class="d-l" text={t('gallery.label')} />
+    </div>
+    <ul class="strip" data-strip>
+      {shots.map((shot, index) => (
+        <li>
+          <button class="tinted shot" type="button" style={`--lift:${shot.lift};--contrast:${shot.contrast}`} aria-label={t('gallery.open', { alt: t(shot.alt as Parameters<typeof t>[0]) })} data-shot={index} data-full={shot.full}>
+            <Image src={shot.src} alt={t(shot.alt as Parameters<typeof t>[0])} widths={[480, 800, 1200]} sizes="(max-width: 720px) 72vw, 28vw" draggable="false" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <dialog class="lightbox" aria-label={t('lightbox.galleryImage')} data-lightbox>
+    <img alt="" />
+    <div class="lightbox-bar">
+      <button class="label" type="button" data-step="-1">{t('lightbox.previous')}</button>
+      <button class="label" type="button" data-step="1">{t('lightbox.next')}</button>
+      <button class="label" type="button" data-close>{t('lightbox.close')}</button>
+    </div>
+  </dialog>
+
+  <section class="index" id="press">
+    <Display as="h2" class="d-l" text={t('press.label')} />
+    <ol class="rows downloads">
+      {downloads.map(({ number, name, href, type }) => (
+        <li>
+          <a class="rows-row" href={href}>
+            <span class="d d-m"><span class="grad">{number}</span></span>{' '}
+            <span class="d d-s">{name}</span>{' '}
+            <span class="label at-right">{type}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  </>)}
+
+  {!archive && (
+  <section class="poster booking" id="booking">
+    {portraitAlt.src && (
+      <div class="poster-media tinted" style="--lift:1;--contrast:1.5" data-parallax>
+        <Image src={portraitAlt.src} alt={t('media.portraitAlt')} widths={[800, 1440, 2400]} sizes="100vw" />
+      </div>
+    )}
+    <div class="poster-scrim"></div>
+    {/* The word sits on the address as FIND YOUR HAVEN. sits under THOMPSON; where he is based comes at the right of
+        the word on a wide screen and after the address on a narrow one (placed by the grid in next.css). */}
+    <div class="poster-type fit-col">
+      <Display as="h2" class="d-s booking-word" text={t('booking.label')} />
+      {/* One fitted line is 20 px on a phone: there it breaks at the @ into two fitted lines. */}
+      <a class="booking-mail" href={`mailto:${site.bookingEmail}`} aria-label={site.bookingEmail}>
+        <Display class="mail-wide" text={site.bookingEmail} fit aria-hidden="true" />
+        <span class="mail-narrow" aria-hidden="true">
+          <Display text={site.bookingEmail.split('@')[0]} fit />
+          <Display text={`@${site.bookingEmail.split('@')[1]}`} fit />
+        </span>
+      </a>
+      <p class="label at-right booking-base">{t('site.base')}</p>
+    </div>
+  </section>
+  )}
+</main>
+
+<footer class="footer">
+  <Mark />
+  <ul class="links">
+    {socials.map(([name, href]) => <li><Link href={href} text={name} rel="me noopener" /></li>)}
+  </ul>
+  <p class="d d-s"><span class="grad">{new Date().getFullYear()}</span></p>
+</footer>
+
+<!-- The site is built on a push, so a show would stay "next" after it has
+     ended until someone pushes. This swaps in the empty state in the browser,
+     before the page's script sizes or animates anything. -->
+<script is:inline>
+  document.querySelectorAll('[data-ends]').forEach((el) => {
+    if (Date.parse(el.dataset.ends) <= Date.now()) el.remove();
+  });
+  if (!document.querySelector('[data-ends]')) {
+    document.querySelectorAll('[data-empty]').forEach((el) => {
+      el.hidden = false;
+      if (el.dataset.empty) el.id = el.dataset.empty;
+    });
+  }
+</script>
+
+<script>
+  import '../../scripts/next/main.ts';
+</script>

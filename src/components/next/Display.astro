@@ -1,0 +1,27 @@
+---
+/**
+ * A line of display type (Unbounded 800, uppercase) with its ink on the left
+ * margin. `fit` sets it as wide as its column, as the cover sets HAVEN. The
+ * numbers in `style` are the build's estimate; `fit.ts` makes them exact.
+ */
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+import { bearing, inkEm, trailing } from '../../scripts/next/estimate';
+
+interface Props extends HTMLAttributes<'span'> {
+  text: string;
+  as?: HTMLTag;
+  fit?: boolean;
+}
+const { text, as: Tag = 'span', fit = false, class: className, ...rest } = Astro.props;
+/** A Czech capital with a mark over it (Ě, Š, Í) stands taller than the line: under another line it needs room. */
+const accented = /\p{M}/u.test(text.normalize('NFD'));
+---
+
+<Tag
+  class:list={['d', fit && 'fit', accented && 'accented', className]}
+  data-fit={fit ? '' : undefined}
+  data-bearing={fit ? undefined : ''}
+  data-reveal
+  style={`--em:${inkEm(text)};--lsb:${bearing(text)};--rsb:${trailing(text)}`}
+  {...rest}
+>{text}</Tag>

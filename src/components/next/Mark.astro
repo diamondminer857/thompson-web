@@ -1,0 +1,12 @@
+---
+/** The Thompson mark (the square face). Same path as the Haven cover's. */
+interface Props {
+  /** px; the mark is square. */
+  size?: number;
+}
+const { size = 44 } = Astro.props;
+---
+
+<svg class="mark" viewBox="0 0 1000 1000" width={size} height={size} fill="currentColor" fill-rule="evenodd" role="img" aria-label="Thompson">
+  <path d="M182 0H818A182 182 0 0 1 1000 182V818A182 182 0 0 1 818 1000H182A182 182 0 0 1 0 818V182A182 182 0 0 1 182 0ZM219 221H781V783H219ZM273 323H392V442H273ZM608 323H727V442H608ZM288 643H374V673H624V643H710V684A78 78 0 0 1 632 762H366A78 78 0 0 1 288 684Z" />
+</svg>

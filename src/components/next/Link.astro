@@ -1,0 +1,14 @@
+---
+/**
+ * A link in Label. On hover the word slides up and a copy in the gradient
+ * comes in from below; the copy is hidden from screen readers.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  text: string;
+}
+const { text, class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['link label', className]} {...rest}><span>{text}</span><span aria-hidden="true">{text}</span></a>
